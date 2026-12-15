@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/><circle cx="310" cy="70" r="34" fill="#fff" opacity=".55"/>
+<path d="M0 200 L90 150 L170 195 L260 140 L340 190 L400 160 L400 260 L0 260Z" fill="#000" opacity=".25"/>
+<g fill="#000" opacity=".6"><rect x="120" y="190" width="160" height="14"/><rect x="135" y="176" width="130" height="14"/><path d="M150 176 Q200 90 250 176Z"/><rect x="197" y="76" width="6" height="26"/></g>
+<text x="200" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#fff" opacity=".9">Royal Bhutanese Monastery</text></svg>
