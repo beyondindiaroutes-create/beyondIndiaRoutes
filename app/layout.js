@@ -1,5 +1,5 @@
 import './globals.css';
-import { Playfair_Display, Manrope } from 'next/font/google';
+import { Cormorant_Garamond, DM_Sans } from 'next/font/google';
 import { TripProvider } from '@/lib/TripContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -7,10 +7,10 @@ import JsonLd from '@/components/JsonLd';
 import { BUSINESS } from '@/lib/data';
 import { SITE_URL, absolute, DEFAULT_TITLE, DEFAULT_DESC, KEYWORDS } from '@/lib/seo';
 
-const display = Playfair_Display({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
-const body = Manrope({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
+const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-display', display: 'swap' });
+const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0f2f2b' };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#fbfaf6' };
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

@@ -152,7 +152,7 @@ export default function TripPlanner() {
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.g} opacity-60`} />
                     <SiteThumb site={s} className="!absolute inset-0 scale-110 opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100" />
                     <div className="absolute inset-0 bg-black/45 opacity-0 transition duration-500 group-hover:opacity-100" />
-                    <div className="relative flex items-start justify-between gap-3">
+                    <div className="relative flex items-start justify-between gap-3 transition-colors group-hover:text-white">
                       <div><p className="font-display">{s.name}</p><p className="mt-1 text-sm opacity-90">{s.desc}</p></div>
                       <div className="shrink-0 text-right text-xs"><p className="text-sm font-semibold text-gold">{s.km} km</p><p className="text-sm">{on ? '✔ Added' : '+ Add'}</p></div>
                     </div>
