@@ -112,7 +112,7 @@ export default function Hero() {
                 alt={`${slide.title} - ${slide.caption}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-center"
+                className="object-contain bg-[#4A3029] md:object-cover"
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/20 to-transparent" />
