@@ -83,37 +83,67 @@ export default function RoomsPage() {
     <>
       <JsonLd data={hotelLd} />
 
-      <section className="relative overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         <Photo
           slot="rooms-hero"
           alt="Peaceful stay near the Mahabodhi Temple, Bodh Gaya"
-          grad="from-forest/70 to-midnight"
+          grad="from-forest/40 via-[#73512f]/55 to-midnight/80"
           w={1600}
           priority
-          className="absolute inset-0 h-full w-full opacity-50"
+          className="absolute inset-0 h-full w-full opacity-70"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-midnight/40 via-midnight/60 to-midnight" />
-        <div className="relative mx-auto max-w-7xl px-5 py-24 md:py-32">
-          <p className="eyebrow">Stay · Bodh Gaya</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium leading-tight tracking-tight md:text-6xl">
-            Peaceful rooms near the Mahabodhi Temple
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed opacity-85">
-            Rest well between sacred sites. Compare rooms across <strong>Hotel Orchid Bodhgaya</strong>,{' '}
-            <strong>Hotel Regency</strong>, and <strong>Hotel Manokamana</strong>, add breakfast and vegetarian
-            meals, and let us handle pickup and sightseeing.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#rooms" className="btn-gold">Interactive Room Estimator</Link>
-            {PARTNER_HOTELS.map((h) => (
-              <Link key={h.id} href={`#${h.id}`} className="btn-ghost">
-                {h.name}
-              </Link>
-            ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#101d18]/95 via-[#17251f]/80 to-[#191b19]/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#d4a84f]/20 via-transparent to-midnight" />
+        <div className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-gold/25 blur-3xl" />
+        <div className="pointer-events-none absolute right-[12%] top-10 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:py-28 lg:grid-cols-[1.25fr_0.75fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-midnight/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold shadow-lg backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_12px_rgba(212,168,79,0.95)]" />
+              Stay in Bodh Gaya
+            </p>
+            <h1 className="mt-5 max-w-3xl font-display text-4xl font-medium leading-tight tracking-tight text-white md:text-6xl">
+              Peaceful rooms near the <span className="text-gold">Mahabodhi Temple</span>
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
+              Rest well between sacred sites. Compare rooms across <strong>Hotel Orchid Bodhgaya</strong>,{' '}
+              <strong>Hotel Regency</strong>, and <strong>Hotel Manokamana</strong>, add breakfast and vegetarian
+              meals, and let us handle pickup and sightseeing.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="#rooms" className="btn-gold shadow-[0_10px_35px_rgba(212,168,79,0.28)]">Explore rooms &amp; rates</Link>
+              {PARTNER_HOTELS.map((h) => (
+                <Link key={h.id} href={`#${h.id}`} className="rounded-full border border-white/30 bg-white/10 px-5 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:border-gold hover:bg-gold/15">
+                  {h.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-sm lg:justify-self-end">
+            <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-gold/40 via-white/10 to-emerald-300/20 blur-xl" />
+            <div className="relative rounded-[2rem] border border-gold/50 bg-gradient-to-br from-[#244239] via-[#1b302c] to-[#14232e] p-6 text-white shadow-2xl shadow-midnight/40 md:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f1dba5]">A stay made simple</p>
+              <p className="mt-3 font-display text-2xl text-white">Everything you need, close by.</p>
+              <div className="mt-6 space-y-4">
+                {[
+                  ['01', 'Choose your room', 'Compare room types and nightly rates'],
+                  ['02', 'Add breakfast', 'Make your stay more convenient'],
+                  ['03', 'Plan your pickup', 'Get help with airport and local travel'],
+                ].map(([step, title, detail]) => (
+                  <div key={step} className="flex gap-4 border-t border-white/20 pt-4">
+                    <span className="font-display text-lg font-semibold text-[#f1dba5]">{step}</span>
+                    <div>
+                      <p className="font-semibold text-white">{title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-white/85">{detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
-
       {/* Interactive RoomsDetail from existing ROOMS */}
       <section id="rooms" className="section">
         <p className="eyebrow">Quick Estimator · {BUSINESS.stayName}</p>
@@ -203,7 +233,7 @@ export default function RoomsPage() {
                       w={700}
                       className="h-full w-full"
                     />
-                    <span className="absolute right-3 top-3 rounded-full bg-midnight/80 px-3 py-1 text-xs backdrop-blur-md">
+                    <span className="absolute right-3 top-3 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-midnight">
                       {room.ac ? 'A/C' : 'Non-A/C'} · Up to {room.guests} Guests
                     </span>
                   </div>
