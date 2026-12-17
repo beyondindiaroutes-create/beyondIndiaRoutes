@@ -4,9 +4,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        midnight: '#263746',
-        forest: '#DCEAF0',
-        ivory: '#263746',
+        midnight: '#263B32',
+        forest: '#DDE8D8',
+        ivory: '#263B32',
         gold: '#C7A66A',
       },
       fontFamily: {

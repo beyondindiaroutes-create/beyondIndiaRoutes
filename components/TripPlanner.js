@@ -44,8 +44,8 @@ export default function TripPlanner() {
 
       <div className="mt-12 grid gap-8 lg:grid-cols-5">
         {/* MAP */}
-        <div className="glass relative aspect-[4/3] overflow-hidden rounded-[2rem] lg:col-span-3">
-          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,.35) 1px, transparent 0)', backgroundSize: '26px 26px' }} />
+        <div className="planner-map glass relative aspect-[4/3] overflow-hidden rounded-[2rem] lg:col-span-3">
+          <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(52,87,67,.18) 1px, transparent 0)', backgroundSize: '26px 26px' }} />
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
             {pts.length > 2 && (
               <motion.polyline key={pts.map((p) => p.x + ',' + p.y).join('|')} points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -72,11 +72,12 @@ export default function TripPlanner() {
                   {s.name.split(' · ')[0].split(',')[0]}
                 </span>
                 <span className={`pointer-events-none absolute z-30 w-48 scale-90 opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus:scale-100 group-focus:opacity-100 ${s.pos.y < 30 ? 'top-full mt-8 origin-top' : 'bottom-full mb-3 origin-bottom'} ${s.pos.x > 75 ? 'right-0' : s.pos.x < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2'}`}>
-                  <span className="glass-strong block overflow-hidden rounded-2xl text-left shadow-2xl">
+                  <span className="glass-strong block overflow-hidden rounded-2xl text-left text-midnight shadow-2xl">
                     <SiteThumb site={s} className="h-28 w-full" />
                     <span className="block p-3">
-                      <span className="block font-display text-sm leading-tight">{s.name}</span>
-                      <span className="mt-1 block text-xs text-gold">{s.km} km from Bodh Gaya</span>
+                      <span className="block font-display text-sm font-semibold leading-tight text-midnight">{s.name}</span>
+                      <span className="mt-1 block text-xs font-medium text-amber-800">{s.km} km from Bodh Gaya</span>
+                      <span className="mt-2 block whitespace-normal text-xs leading-relaxed text-slate-700">{s.desc}</span>
                     </span>
                   </span>
                 </span>
@@ -148,13 +149,13 @@ export default function TripPlanner() {
                 const on = trip.siteIds.includes(s.id);
                 return (
                   <button key={s.id} onClick={() => toggleSite(s.id)}
-                    className={`group glass relative w-full overflow-hidden rounded-2xl p-4 text-left transition hover:-translate-y-1 ${on ? 'ring-2 ring-gold' : ''}`}>
+                    className={`group glass relative w-full overflow-hidden rounded-2xl p-4 text-left text-midnight transition hover:-translate-y-1 ${on ? 'ring-2 ring-gold' : ''}`}>
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.g} opacity-60`} />
                     <SiteThumb site={s} className="!absolute inset-0 scale-110 opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100" />
                     <div className="absolute inset-0 bg-black/45 opacity-0 transition duration-500 group-hover:opacity-100" />
-                    <div className="relative flex items-start justify-between gap-3 transition-colors group-hover:text-white">
-                      <div><p className="font-display">{s.name}</p><p className="mt-1 text-sm opacity-90">{s.desc}</p></div>
-                      <div className="shrink-0 text-right text-xs"><p className="text-sm font-semibold text-gold">{s.km} km</p><p className="text-sm">{on ? '✔ Added' : '+ Add'}</p></div>
+                    <div className="relative flex items-start justify-between gap-3">
+                      <div><p className="font-display text-midnight transition-colors group-hover:text-white group-focus-visible:text-white">{s.name}</p><p className="mt-1 text-sm leading-relaxed text-slate-700 transition-colors group-hover:text-white group-focus-visible:text-white">{s.desc}</p></div>
+                      <div className="shrink-0 text-right text-xs text-midnight transition-colors group-hover:text-white group-focus-visible:text-white"><p className="text-sm font-semibold text-amber-800 transition-colors group-hover:text-amber-200 group-focus-visible:text-amber-200">{s.km} km</p><p className="text-sm font-semibold">{on ? '✔ Added' : '+ Add'}</p></div>
                     </div>
                   </button>
                 );

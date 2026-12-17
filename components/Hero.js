@@ -21,7 +21,7 @@ export default function Hero() {
   const slide = SLIDES[i];
 
   return (
-    <section className="relative isolate overflow-hidden bg-midnight md:min-h-[min(680px,calc(100svh-5rem))]">
+    <section className="relative isolate overflow-hidden bg-[#263B32] md:min-h-[min(680px,calc(100svh-5rem))]">
 
       {/* Background image */}
       <AnimatePresence mode="wait">
@@ -47,7 +47,7 @@ export default function Hero() {
       </AnimatePresence>
 
       {/* Background overlays */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#14232e]/95 via-[#1b2d39]/70 to-[#1b2d39]/25" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#182c24]/95 via-[#263B32]/70 to-[#263B32]/25" />
 
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-midnight to-transparent" />
 
@@ -116,10 +116,6 @@ export default function Hero() {
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/20 to-transparent" />
-
-              <div className="absolute right-6 top-6 z-10 text-5xl text-white opacity-60">
-                ✦
-              </div>
 
               <div className="relative z-10 text-white">
                 <p className="eyebrow">A moment to remember</p>
