@@ -1,14 +1,10 @@
 import './globals.css';
-import { Cormorant_Garamond, DM_Sans } from 'next/font/google';
 import { TripProvider } from '@/lib/TripContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import JsonLd from '@/components/JsonLd';
 import { BUSINESS } from '@/lib/data';
 import { SITE_URL, absolute, DEFAULT_TITLE, DEFAULT_DESC, KEYWORDS } from '@/lib/seo';
-
-const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-display', display: 'swap' });
-const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#fbfaf6' };
 
@@ -48,7 +44,7 @@ const business = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable}`}>
+    <html lang="en-IN">
       <body>
         <JsonLd data={business} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-midnight">Skip to content</a>
