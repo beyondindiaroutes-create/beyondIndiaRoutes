@@ -44,7 +44,8 @@ export default function QRBooking() {
               <a className="inline-flex items-center justify-center rounded-full bg-[#c7a66a] px-5 py-3 text-sm font-semibold text-[#102a27] transition hover:bg-[#dfc58e]" href={waLink} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             </div>
           </div>
-          <div className="rounded-[1.75rem] bg-[#fbfaf6] p-1.5 shadow-[0_24px_70px_rgba(0,0,0,0.2)]">
+          {/* Light card: override the section's white text so the form is readable */}
+          <div className="rounded-[1.75rem] bg-[#fbfaf6] p-1.5 text-[#102a27] shadow-[0_24px_70px_rgba(0,0,0,0.2)] [&>*]:!text-[#102a27] [&_h3]:!text-[#102a27] [&_a.underline]:!text-[#7a5c24]">
             <BookingForm id="book-form" title="Tell us about your trip" />
           </div>
         </div>
