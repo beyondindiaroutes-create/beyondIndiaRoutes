@@ -6,7 +6,8 @@ import { BUSINESS } from '@/lib/data';
 
 // Frontend-only booking: every request is (1) saved as a row in Google Sheets and (2) sent to our WhatsApp.
 // Sheets URL = Google Apps Script web app, see google-sheets-setup/Code.gs and README.
-const SHEETS = process.env.NEXT_PUBLIC_SHEETS_URL || '';
+// Paste the Google Apps Script /exec URL here to enable spreadsheet submissions.
+const SHEETS = '';
 
 export default function BookingForm({ id, title = 'Your details' }) {
   const { trip } = useTrip();

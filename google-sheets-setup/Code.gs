@@ -1,6 +1,6 @@
 // NOT part of the app. Paste into your Google Sheet: Extensions -> Apps Script.
 // Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone -> copy the /exec URL
-// into NEXT_PUBLIC_SHEETS_URL (.env.local). After editing this code: Deploy -> Manage deployments -> New version.
+// into SHEETS in components/BookingForm.js. After editing this code: Deploy -> Manage deployments -> New version.
 //
 // Bookings (sites selected in the trip planner)  -> tab "Bookings"
 // General enquiries (no sites / room enquiries) -> tab "Enquiries"

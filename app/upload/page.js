@@ -4,7 +4,8 @@ import { SITES, CLOUDINARY } from '@/lib/data';
 import { GALLERY_TAG, GALLERY_CATEGORIES, slug, optimize } from '@/lib/images';
 
 // Browser -> Cloudinary direct upload using an UNSIGNED upload preset (no API secret in the app).
-const PASS = process.env.NEXT_PUBLIC_UPLOAD_PASSCODE || '';
+// Set a passcode here to enable the browser based upload page.
+const PASS = '';
 
 export default function Upload() {
   const [ok, setOk] = useState(false);
@@ -52,7 +53,7 @@ export default function Upload() {
     return (
       <section className="section">
         <h1 className="h2">Image upload is off</h1>
-        <p className="mt-4 max-w-xl opacity-75">Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME, NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET and NEXT_PUBLIC_UPLOAD_PASSCODE in .env.local, then restart <code>npm run dev</code>.</p>
+        <p className="mt-4 max-w-xl opacity-75">To enable uploads, set the Cloudinary cloud name and unsigned upload preset in <code>lib/data.js</code>, then set a passcode in <code>app/upload/page.js</code>.</p>
       </section>
     );
 
