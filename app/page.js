@@ -13,7 +13,7 @@ import { SITES, FAQS } from '@/lib/data';
 import { pageMeta, DEFAULT_DESC, KEYWORDS } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: { absolute: 'Bodh Gaya, Rajgir & Nalanda Tour Packages | Pickup, Stay & Guide | Bihar Sacred Trails' },
+  title: { absolute: 'Bodh Gaya, Rajgir & Nalanda Tour Packages | Pickup, Stay & Guide | Beyond India Routes' },
   description: DEFAULT_DESC,
   path: '/',
   keywords: KEYWORDS,

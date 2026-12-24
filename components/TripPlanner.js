@@ -1,9 +1,9 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTrip } from '@/lib/TripContext';
-import { calcTrip, inr } from '@/lib/pricing';
-import { SITES, PICKUPS, VEHICLES, ROOMS, CORRIDORS, HUB } from '@/lib/data';
+import { calcTrip, inr, ALL_ROOMS } from '@/lib/pricing';
+import { SITES, PICKUPS, VEHICLES, PARTNER_HOTELS, CORRIDORS, HUB } from '@/lib/data';
 import AnimatedNumber from './AnimatedNumber';
 import { useImages } from '@/lib/images';
 
@@ -27,9 +27,39 @@ function SiteThumb({ site, className = '' }) {
   );
 }
 
+const MAX_TRAVELLERS = 39; // seats in the largest vehicle (Bus)
+
+// Travellers counter with large buttons for phones; the field can be cleared while typing.
+function TravellerCounter({ value, onChange }) {
+  const [draft, setDraft] = useState(null);
+  const set = (n) => onChange(Math.min(MAX_TRAVELLERS, Math.max(1, n)));
+  const btn = 'h-11 w-11 shrink-0 touch-manipulation rounded-xl border border-gold text-xl font-bold disabled:opacity-30';
+  return (
+    <div className="min-w-0 text-xs opacity-80">
+      <label htmlFor="travellers">Travellers</label>
+      <div className="mt-1 flex items-center gap-2">
+        <button type="button" className={btn} aria-label="Remove a traveller" disabled={value <= 1} onClick={() => set(value - 1)}>−</button>
+        <input id="travellers" type="text" inputMode="numeric" pattern="[0-9]*"
+          className="input min-w-0 flex-1 text-center !text-base"
+          value={draft ?? value}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const text = e.target.value.replace(/\D/g, '').slice(0, 2);
+            setDraft(text);
+            if (+text >= 1) set(+text);
+          }}
+          onBlur={() => setDraft(null)} />
+        <button type="button" className={btn} aria-label="Add a traveller" disabled={value >= MAX_TRAVELLERS} onClick={() => set(value + 1)}>+</button>
+      </div>
+    </div>
+  );
+}
+
 export default function TripPlanner() {
   const { trip, patch, toggleSite } = useTrip();
   const q = useMemo(() => calcTrip(trip), [trip]);
+  const [preview, setPreview] = useState(null); // site shown in the info card under the map
+  const shown = SITES.find((x) => x.id === preview);
 
   // visiting order: nearest first, so the route reads naturally from Bodh Gaya
   const ordered = [...q.sites].sort((a, b) => a.km - b.km);
@@ -44,7 +74,8 @@ export default function TripPlanner() {
 
       <div className="mt-12 grid gap-8 lg:grid-cols-5">
         {/* MAP */}
-        <div className="planner-map glass relative aspect-[4/3] overflow-hidden rounded-[2rem] lg:col-span-3">
+        <div className="min-w-0 lg:col-span-3">
+        <div className="planner-map glass relative aspect-square overflow-hidden rounded-[2rem] sm:aspect-[4/3]">
           <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(52,87,67,.18) 1px, transparent 0)', backgroundSize: '26px 26px' }} />
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
             {pts.length > 2 && (
@@ -63,23 +94,14 @@ export default function TripPlanner() {
             const on = trip.siteIds.includes(s.id);
             const n = ordered.findIndex((x) => x.id === s.id) + 1;
             return (
-              <button key={s.id} onClick={() => toggleSite(s.id)} title={s.name}
+              <button key={s.id} type="button" onClick={() => { toggleSite(s.id); setPreview(s.id); }}
+                onMouseEnter={() => setPreview(s.id)} onFocus={() => setPreview(s.id)} aria-label={s.name} aria-pressed={on}
                 className="group absolute -translate-x-1/2 -translate-y-1/2 outline-none hover:z-30 focus:z-30" style={{ left: `${s.pos.x}%`, top: `${s.pos.y}%` }}>
-                <span className={`relative flex h-9 w-9 items-center justify-center rounded-full border text-sm transition-transform duration-300 ease-out group-hover:scale-[1.5] group-focus-visible:scale-[1.5] group-active:scale-[1.7] ${on ? 'scale-125 border-gold bg-gold text-midnight shadow-[0_0_0_6px_rgba(199,166,106,0.25)]' : 'glass'}`}>
+                <span className={`relative flex h-7 w-7 items-center sm:h-9 sm:w-9 justify-center rounded-full border text-sm transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-[1.35] group-focus-visible:scale-[1.35] group-active:scale-110 ${on ? 'scale-125 border-gold bg-gold text-midnight shadow-[0_0_0_6px_rgba(199,166,106,0.25)]' : 'glass'}`}>
                   {on ? n : '🛕'}
                 </span>
-                <span className={`absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${on ? 'bg-gold text-midnight' : 'bg-black/40'}`}>
+                <span className={`absolute left-1/2 ${s.id === 'mahabodhi' ? 'bottom-full mb-1' : 'top-full mt-1'} -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] sm:text-xs ${on ? 'bg-gold text-midnight' : 'bg-black/40'}`}>
                   {s.name.split(' · ')[0].split(',')[0]}
-                </span>
-                <span className={`pointer-events-none absolute z-30 w-48 scale-90 opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus:scale-100 group-focus:opacity-100 ${s.pos.y < 30 ? 'top-full mt-8 origin-top' : 'bottom-full mb-3 origin-bottom'} ${s.pos.x > 75 ? 'right-0' : s.pos.x < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2'}`}>
-                  <span className="glass-strong block overflow-hidden rounded-2xl text-left text-midnight shadow-2xl">
-                    <SiteThumb site={s} className="h-28 w-full" />
-                    <span className="block p-3">
-                      <span className="block font-display text-sm font-semibold leading-tight text-midnight">{s.name}</span>
-                      <span className="mt-1 block text-xs font-medium text-amber-800">{s.km} km from Bodh Gaya</span>
-                      <span className="mt-2 block whitespace-normal text-xs leading-relaxed text-slate-700">{s.desc}</span>
-                    </span>
-                  </span>
                 </span>
               </button>
             );
@@ -96,26 +118,52 @@ export default function TripPlanner() {
           <p className="absolute bottom-3 left-4 text-xs opacity-70">Tap a site to add it to your route</p>
         </div>
 
+        <div className="glass mt-3 flex min-h-[8.5rem] items-center gap-3 rounded-2xl p-3 text-midnight" aria-live="polite">
+          {shown ? (
+            <>
+              <SiteThumb key={shown.id} site={shown} className="h-24 w-24 shrink-0 rounded-xl sm:w-32" />
+              <div className="min-w-0">
+                <p className="font-display text-sm font-semibold leading-tight">{shown.name}</p>
+                <p className="mt-1 text-xs font-medium text-amber-800">{shown.km} km from Bodh Gaya, {trip.siteIds.includes(shown.id) ? 'added to route' : 'not in route'}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">{shown.desc}</p>
+              </div>
+            </>
+          ) : (
+            <p className="w-full text-center text-sm text-slate-700">Tap a destination to see its photo and details.</p>
+          )}
+        </div>
+        </div>
+
         {/* CONTROLS + PRICE */}
-        <div className="space-y-5 lg:col-span-2">
-          <div className="glass grid gap-4 rounded-3xl p-5 sm:grid-cols-2">
-            <label className="text-xs opacity-80">Pickup point
-              <select className="input mt-1" value={trip.pickupId} onChange={(e) => patch({ pickupId: e.target.value })}>
+        <div className="min-w-0 space-y-5 lg:col-span-2">
+          <div className="glass grid grid-cols-1 gap-4 rounded-3xl p-5 sm:grid-cols-2">
+            <label className="min-w-0 text-xs opacity-80">Pickup point
+              <select className="input mt-1 w-full min-w-0" value={trip.pickupId} onChange={(e) => patch({ pickupId: e.target.value })}>
                 {PICKUPS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select></label>
-            <label className="text-xs opacity-80">Vehicle
-              <select className="input mt-1" value={trip.vehicleId} onChange={(e) => patch({ vehicleId: e.target.value })}>
+            <label className="min-w-0 text-xs opacity-80">Departure point
+              <select className="input mt-1 w-full min-w-0" value={trip.dropId || ''} onChange={(e) => patch({ dropId: e.target.value })}>
+                <option value="">Same as pickup</option>
+                {PICKUPS.map((p) => <option key={p.id} value={p.id}>{p.id === 'hotel' ? 'Bodh Gaya (hotel drop)' : p.name}</option>)}
+              </select></label>
+            <label className="min-w-0 text-xs opacity-80">Vehicle
+              <select className="input mt-1 w-full min-w-0" value={trip.vehicleId} onChange={(e) => patch({ vehicleId: e.target.value })}>
                 {VEHICLES.map((v) => <option key={v.id} value={v.id}>{v.name} ({v.seats} seats)</option>)}
               </select></label>
-            <label className="text-xs opacity-80">Travellers
-              <input type="number" min="1" max="30" className="input mt-1" value={trip.travellers} onChange={(e) => patch({ travellers: Math.max(1, +e.target.value || 1) })} /></label>
-            <label className="text-xs opacity-80">Hotel nights
-              <select className="input mt-1" value={trip.nights} onChange={(e) => patch({ nights: +e.target.value })}>
+            <TravellerCounter value={trip.travellers} onChange={(travellers) => patch({ travellers })} />
+            <label className="min-w-0 text-xs opacity-80 sm:col-span-2">Hotel nights
+              <select className="input mt-1 w-full min-w-0" value={trip.nights} onChange={(e) => patch({ nights: +e.target.value })}>
                 {[0, 1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n === 0 ? 'Day trip (no stay)' : `${n} night${n > 1 ? 's' : ''}`}</option>)}
               </select></label>
-            <label className="text-xs opacity-80 sm:col-span-2">Room (Hotel Orchid)
-              <select className="input mt-1" value={trip.roomId} onChange={(e) => patch({ roomId: e.target.value })}>
-                {ROOMS.map((r) => <option key={r.id} value={r.id}>{r.name} — {inr(trip.plan === 'cp' ? r.cp : r.ep)}/night</option>)}
+            <label className="min-w-0 text-xs opacity-80 sm:col-span-2">Hotel and room
+              <select className="input mt-1 w-full min-w-0" value={q.room.id} onChange={(e) => patch({ roomId: e.target.value })}>
+                {PARTNER_HOTELS.map((h) => (
+                  <optgroup key={h.id} label={h.name}>
+                    {ALL_ROOMS.filter((r) => r.hotelId === h.id).map((r) => (
+                      <option key={r.id} value={r.id}>{r.name} — {inr(trip.plan === 'cp' ? r.cp : r.ep)}/night</option>
+                    ))}
+                  </optgroup>
+                ))}
               </select></label>
             <div className="flex flex-wrap gap-4 text-sm sm:col-span-2">
               <label className="flex items-center gap-2"><input type="checkbox" checked={trip.plan === 'cp'} onChange={(e) => patch({ plan: e.target.checked ? 'cp' : 'ep' })} /> Room with breakfast</label>
@@ -149,13 +197,13 @@ export default function TripPlanner() {
                 const on = trip.siteIds.includes(s.id);
                 return (
                   <button key={s.id} onClick={() => toggleSite(s.id)}
-                    className={`group glass relative w-full overflow-hidden rounded-2xl p-4 text-left text-midnight transition hover:-translate-y-1 ${on ? 'ring-2 ring-gold' : ''}`}>
+                    className={`group glass relative w-full overflow-hidden rounded-2xl p-4 text-left text-midnight transition [@media(hover:hover)]:hover:-translate-y-1 ${on ? 'ring-2 ring-gold' : ''}`}>
                     <div className={`absolute inset-0 bg-gradient-to-br ${s.g} opacity-60`} />
-                    <SiteThumb site={s} className="!absolute inset-0 scale-110 opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100" />
-                    <div className="absolute inset-0 bg-black/45 opacity-0 transition duration-500 group-hover:opacity-100" />
+                    <SiteThumb site={s} className="!absolute inset-0 scale-110 opacity-0 transition duration-500 [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100" />
+                    <div className="absolute inset-0 bg-black/45 opacity-0 transition duration-500 [@media(hover:hover)]:group-hover:opacity-100" />
                     <div className="relative flex items-start justify-between gap-3">
-                      <div><p className="font-display text-midnight transition-colors group-hover:text-white group-focus-visible:text-white">{s.name}</p><p className="mt-1 text-sm leading-relaxed text-slate-700 transition-colors group-hover:text-white group-focus-visible:text-white">{s.desc}</p></div>
-                      <div className="shrink-0 text-right text-xs text-midnight transition-colors group-hover:text-white group-focus-visible:text-white"><p className="text-sm font-semibold text-amber-800 transition-colors group-hover:text-amber-200 group-focus-visible:text-amber-200">{s.km} km</p><p className="text-sm font-semibold">{on ? '✔ Added' : '+ Add'}</p></div>
+                      <div className="min-w-0 flex-1"><p className="font-display text-midnight transition-colors [@media(hover:hover)]:group-hover:text-white group-focus-visible:text-white">{s.name}</p><p className="mt-1 text-sm leading-relaxed text-slate-700 transition-colors [@media(hover:hover)]:group-hover:text-white group-focus-visible:text-white">{s.desc}</p></div>
+                      <div className="w-16 shrink-0 text-right text-xs text-midnight transition-colors [@media(hover:hover)]:group-hover:text-white group-focus-visible:text-white"><p className="text-sm font-semibold text-amber-800 transition-colors [@media(hover:hover)]:group-hover:text-amber-200 group-focus-visible:text-amber-200">{s.km} km</p><p className="text-sm font-semibold">{on ? '✔ Added' : '+ Add'}</p></div>
                     </div>
                   </button>
                 );

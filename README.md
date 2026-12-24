@@ -1,4 +1,4 @@
-# Bihar Sacred Trails — frontend only
+# Beyond India Routes — frontend only
 
 Next.js 14 · Tailwind CSS · Framer Motion · glassmorphic design. **No server, no database.**
 Bookings go to **Google Sheets** (+ WhatsApp). Images are stored on **Cloudinary**.

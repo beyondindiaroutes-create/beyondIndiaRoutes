@@ -11,7 +11,7 @@ const SHEETS = process.env.NEXT_PUBLIC_SHEETS_URL || '';
 export default function BookingForm({ id, title = 'Your details' }) {
   const { trip } = useTrip();
   const q = calcTrip(trip);
-  const [f, setF] = useState({ name: '', phone: '', email: '', travelDate: '', message: '' });
+  const [f, setF] = useState({ name: '', phone: '', email: '', travelDate: '', departureDate: '', message: '' });
   const [state, setState] = useState({ err: '', ref: '', wa: '' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -19,6 +19,10 @@ export default function BookingForm({ id, title = 'Your details' }) {
     e.preventDefault();
     if (f.name.trim().length < 2) return setState({ err: 'Please enter your name.', ref: '', wa: '' });
     if (!/^[+\d][\d\s-]{7,17}$/.test(f.phone.trim())) return setState({ err: 'Please enter a valid phone number.', ref: '', wa: '' });
+    // Dates are YYYY-MM-DD strings, so they compare correctly as text
+    if (f.travelDate && f.departureDate && f.departureDate < f.travelDate) {
+      return setState({ err: 'Departure date cannot be before the travel date.', ref: '', wa: '' });
+    }
 
     const ref = Date.now().toString(36).slice(-6).toUpperCase();
     const lines = [
@@ -27,6 +31,7 @@ export default function BookingForm({ id, title = 'Your details' }) {
       `Phone: ${f.phone.trim()}`,
       f.email && `Email: ${f.email.trim()}`,
       f.travelDate && `Travel date: ${f.travelDate}`,
+      f.departureDate && `Departure date: ${f.departureDate}`,
       q.sites.length ? `Sites: ${q.sites.map((s) => s.name).join(', ')}` : '',
       `Pickup: ${q.pickup.name}`,
       `Vehicle: ${q.vehicle.name} (${trip.travellers} travellers)`,
@@ -36,18 +41,21 @@ export default function BookingForm({ id, title = 'Your details' }) {
       f.message && `Message: ${f.message.trim()}`,
     ].filter(Boolean);
     const text = lines.join('\n');
-    const wa = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`;
+    // wa.me needs digits only (no +, spaces or dashes)
+    const wa = `https://wa.me/${BUSINESS.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
     window.open(wa, '_blank', 'noopener'); // opened inside the click so browsers allow it
 
     if (SHEETS) {
+      // Departure date is also added to the message, so it is saved even if the sheet has no column for it
+      const sheetMessage = [f.departureDate && `Departure date: ${f.departureDate}`, f.message.trim()].filter(Boolean).join(' | ');
       fetch(SHEETS, {
         method: 'POST',
         mode: 'no-cors', // Apps Script has no CORS headers; the row is still written
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           ref, type: q.sites.length ? 'booking' : 'enquiry', status: 'new',
-          name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), travelDate: f.travelDate, message: f.message.trim(),
+          name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), travelDate: f.travelDate, departureDate: f.departureDate, message: sheetMessage,
           trip: {
             pickup: q.pickup.name, sites: q.sites.map((x) => x.name), vehicle: q.vehicle.name, travellers: trip.travellers,
             nights: trip.nights, room: q.room.name, meals: trip.meals, guide: trip.guide, km: q.km, estimate: q.total,
@@ -82,8 +90,15 @@ export default function BookingForm({ id, title = 'Your details' }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <input className="input" placeholder="Full name *" required value={f.name} onChange={set('name')} />
         <input className="input" placeholder="Phone / WhatsApp *" required value={f.phone} onChange={set('phone')} />
-        <input className="input" type="email" placeholder="Email (optional)" value={f.email} onChange={set('email')} />
-        <input className="input" type="date" value={f.travelDate} onChange={set('travelDate')} />
+        <label className="block text-xs">
+          <span className="mb-1 block opacity-70">Arrival date</span>
+          <input className="input" type="date" value={f.travelDate} onChange={set('travelDate')} />
+        </label>
+        <label className="block text-xs">
+          <span className="mb-1 block opacity-70">Departure date</span>
+          <input className="input" type="date" min={f.travelDate || undefined} value={f.departureDate} onChange={set('departureDate')} />
+        </label>
+        <input className="input sm:col-span-2" type="email" placeholder="Email (optional)" value={f.email} onChange={set('email')} />
       </div>
       <textarea className="input min-h-[90px]" placeholder="Anything we should know? (flight time, special requests)" value={f.message} onChange={set('message')} />
       {state.err && <p className="rounded-xl bg-red-500/20 p-3 text-sm">{state.err}</p>}
